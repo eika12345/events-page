@@ -82,20 +82,6 @@ The dropdown has two options, and the heading changes with them:
 
 Sorting only changes the order. It does not hide past events, so remove or archive old rows in the sheet if you don't want them listed.
 
-To change the heading text, edit the `titles` object. The keys must match the `value` attributes on the `<option>` tags:
-
-```js
-const titles = {
-  closest: "Upcoming Events",
-  furthest: "Future Events",
-};
-```
-
-To also change the browser tab title with the dropdown, add this line inside `renderEvents`:
-
-```js
-document.title = titles[sortOrder];
-```
 
 ## How it works
 
