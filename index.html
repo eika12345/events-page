@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Upcoming Events</title>
+  <title>Events Page | EP.</title>
+  <link rel="icon" type="image/png" href="logo%20black.png">
   <style>
     @font-face {
       font-family: NeueMontreal-Medium;
@@ -136,13 +137,26 @@ select#sort-select option {
   max-width: 150px; 
   margin: 0 auto 2rem auto; 
 }
+.sub {
+  color: var(--head-text);
+  opacity: 0.75;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: var(--max-width);
+  margin: 0 0 2rem 0;
+}
   </style>
 </head>
 <body>
 
    <img src="logo black.png" alt="My Logo" id="logo">
+   
+  <h1 id="page-title">Upcoming Events</h1>
 
-  <h1>Upcoming Events</h1>
+  <p class="sub">
+  Use the dropdown below to switch the order: "Upcoming Events" shows the soonest events first, and "Future Events" shows the furthest-away events first. New events appear here automatically whenever the schedule is updated via Google Sheets.
+</p>
 
   <select id="sort-select">
     <option value="closest">Upcoming Events</option>
@@ -152,53 +166,60 @@ select#sort-select option {
   <div id="events"></div>
 
   <script>
-    const sheetUrl = "https://opensheet.elk.sh/1w7PvPNXnVNYsF_5RummQ8duwCA81QE2s7jGMl_W5mMM/Sheet1";
+  const sheetUrl = "https://opensheet.elk.sh/1w7PvPNXnVNYsF_5RummQ8duwCA81QE2s7jGMl_W5mMM/Sheet1";
 
-    let eventsData = [];
+  let eventsData = [];
 
-    function parseDate(dateStr) {
-      const [day, month, year] = dateStr.split('/');
-      return new Date(`${year}-${month}-${day}`);
-    }
+  const titles = {
+    closest: "Upcoming Events",
+    furthest: "Future Events"
+  };
 
-    function renderEvents(sortOrder = 'closest') {
-      const container = document.getElementById("events");
-      container.innerHTML = "";
+  function parseDate(dateStr) {
+    const [day, month, year] = dateStr.split('/');
+    return new Date(`${year}-${month}-${day}`);
+  }
 
-      // Sort events based on dropdown selection
-      const sortedEvents = [...eventsData].sort((a, b) => {
-        const dateA = parseDate(a.Date);
-        const dateB = parseDate(b.Date);
-        return sortOrder === 'closest' ? dateA - dateB : dateB - dateA;
-      });
+  function renderEvents(sortOrder = 'closest') {
+    const container = document.getElementById("events");
+    container.innerHTML = "";
 
-      sortedEvents.forEach(event => {
-        const div = document.createElement("div");
-        div.className = "event";
-        div.innerHTML = `
-          <h3>${event.Title}</h3>
-          <small>${event.Date}</small>
-          <p>${event.Description}</p>
-        `;
-        container.appendChild(div);
-      });
-    }
+    document.getElementById("page-title").textContent = titles[sortOrder];
 
-    fetch(sheetUrl)
-      .then(res => res.json())
-      .then(data => {
-        eventsData = data;
-        renderEvents(); // Default render closest first
-      })
-      .catch(err => {
-        document.getElementById("events").innerHTML = "<p>Failed to load events.</p>";
-        console.error(err);
-      });
-
-    // Dropdown change
-    document.getElementById('sort-select').addEventListener('change', (e) => {
-      renderEvents(e.target.value);
+    // Sort events based on dropdown selection
+    const sortedEvents = [...eventsData].sort((a, b) => {
+      const dateA = parseDate(a.Date);
+      const dateB = parseDate(b.Date);
+      return sortOrder === 'closest' ? dateA - dateB : dateB - dateA;
     });
-  </script>
+
+    sortedEvents.forEach(event => {
+      const div = document.createElement("div");
+      div.className = "event";
+      div.innerHTML = `
+        <h3>${event.Title}</h3>
+        <small>${event.Date}</small>
+        <p>${event.Description}</p>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  fetch(sheetUrl)
+    .then(res => res.json())
+    .then(data => {
+      eventsData = data;
+      renderEvents(); // Default render closest first
+    })
+    .catch(err => {
+      document.getElementById("events").innerHTML = "<p>Failed to load events.</p>";
+      console.error(err);
+    });
+
+  // Dropdown change
+  document.getElementById('sort-select').addEventListener('change', (e) => {
+    renderEvents(e.target.value);
+  });
+</script>
 </body>
 </html>
